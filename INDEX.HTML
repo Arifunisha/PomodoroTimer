@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pomodoro Timer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #61f1fb;
+      color: rgb(14, 1, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    #timer {
+      font-size: 5rem;
+      margin-bottom: 20px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background: white;
+      color: #f436ee;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #ffe6e6;
+    }
+
+    #mode {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Pomodoro Timer</h1>
+  <div id="timer">25:00</div>
+  <div class="buttons">
+    <button onclick="startTimer()">Start</button>
+    <button onclick="pauseTimer()">Pause</button>
+    <button onclick="resetTimer()">Reset</button>
+  </div>
+  <div id="mode">Work Mode</div>
+
+  <script>
+    let workDuration = 25 * 60;
+    let breakDuration = 5 * 60;
+    let currentTime = workDuration;
+    let isWorkMode = true;
+    let timerInterval;
+    let isRunning = false;
+
+    const timerDisplay = document.getElementById("timer");
+    const modeDisplay = document.getElementById("mode");
+
+    function updateDisplay() {
+      const minutes = Math.floor(currentTime / 60).toString().padStart(2, '0');
+      const seconds = (currentTime % 60).toString().padStart(2, '0');
+      timerDisplay.textContent = `${minutes}:${seconds}`;
+      modeDisplay.textContent = isWorkMode ? "Work Mode" : "Break Mode";
+    }
+
+    function startTimer() {
+      if (isRunning) return;
+      isRunning = true;
+      timerInterval = setInterval(() => {
+        currentTime--;
+        updateDisplay();
+
+        if (currentTime <= 0) {
+          clearInterval(timerInterval);
+          isRunning = false;
+          isWorkMode = !isWorkMode;
+          currentTime = isWorkMode ? workDuration : breakDuration;
+          updateDisplay();
+          startTimer(); // auto-start next session
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      isWorkMode = true;
+      currentTime = workDuration;
+      updateDisplay();
+    }
+
+    updateDisplay(); // Initial call
+  </script>
+</body>
+</html>
